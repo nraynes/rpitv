@@ -1,0 +1,7 @@
+arm_64bit=1
+kernel=kernel8.img
+enable_uart=1
+dtparam=i2c_arm=on
+dtparam=spi=on
+dtoverlay=vc4-kms-v3d
+dtparam=audio=off

@@ -1,0 +1,9 @@
+[submodule "rpi-linux-kernel"]
+	path = rpi-linux-kernel
+	url = git@github.com:nraynes/rpi-linux-kernel.git
+[submodule "tools/busybox"]
+	path = tools/busybox
+	url = git@github.com:nraynes/busybox.git
+[submodule "tools/rpi-firmware"]
+	path = tools/rpi-firmware
+	url = git@github.com:nraynes/rpi-firmware.git
