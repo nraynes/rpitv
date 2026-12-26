@@ -1,0 +1,21 @@
+#!/bin/sh
+
+mount -t proc none /proc
+mount -t sysfs none /sys
+mount -t devtmpfs none /dev
+
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+ 
+echo "rpitv" > /proc/sys/kernel/hostname
+ 
+ifconfig lo 127.0.0.1 up
+ 
+echo "========================================================"
+echo " Welcome to Raspberry Pi TV! "
+echo " Kernel: $(uname -r) on $(uname -m)"
+echo "========================================================"
+
+while true; do
+    /bin/sh
+done
