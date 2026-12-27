@@ -5,7 +5,11 @@ srcdir="$(dirname "${scrdir}")"
 
 pkglist=()
 while IFS=, read -r pkgname ver; do
-    pkglist+=("${pkgname} >= ${ver}")
+    pkgentry="${pkgname}"
+    if [ "$ver" != '' ]; then
+        pkgentry+=" >= ${ver}"
+    fi
+    pkglist+=("$pkgentry")
 done < "${srcdir}/config/rhel_bdm.csv"
 
 sudo dnf install "${pkglist[@]}"

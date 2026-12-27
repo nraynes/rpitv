@@ -14,5 +14,5 @@ kmod,34.4
 util-linux,2.42.4
 dosfstools,4.2
 e2fsprogs,1.47.4
-dtc,1:1.8.1
+dtc,1.8.1
 qemu-user-static,11.2.0

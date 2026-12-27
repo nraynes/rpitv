@@ -6,6 +6,5 @@ case "${host_os}" in
     arch|cachyos) "${scrdir}/setup_arch.sh" ;;
     debian|ubuntu) "${scrdir}/setup_debian.sh" ;;
     rhel|fedora) "${scrdir}/setup_rhel.sh" ;;
-    alpine) "${scrdir}/setup_alpine.sh" ;;
-    nodist) "${scrdir}/setup_nodist.sh" ;;
+    *) "${scrdir}/setup_nodist.sh" ;;
 esac
