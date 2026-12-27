@@ -1,0 +1,30 @@
+# Force 64-bit kernel execution mode
+arm_64bit=1
+ 
+# Kernel image name
+kernel=kernel_2712.img
+ 
+# Enable primary PL011 UART for serial console debugging
+enable_uart=1
+
+# Enable audio (loads snd_bcm2835)
+dtparam=audio=on
+
+# Automatically load overlays for detected DSI displays
+display_auto_detect=1
+ 
+# Core hardware peripheral parameters
+dtparam=i2c_arm=on
+dtparam=spi=on
+ 
+# Modern DRM/KMS graphics overlay (replaces deprecated legacy fbdev)
+dtoverlay=vc4-kms-v3d
+max_framebuffers=2
+
+# Disable compensation for displays with overscan
+disable_overscan=1
+
+# Run as fast as firmware / board allows
+arm_boost=1
+
+dtoverlay=nospi10
