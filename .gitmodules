@@ -10,3 +10,11 @@
 	path = tools/rpi-firmware
 	url = git@github.com:nraynes/rpi-firmware.git
 	branch = stable
+[submodule "tools/systemd"]
+	path = tools/systemd
+	url = git@github.com:nraynes/systemd.git
+	branch = v263-stable
+[submodule "tools/FFmpeg"]
+	path = tools/FFmpeg
+	url = git@github.com:nraynes/FFmpeg.git
+	branch = release/7.1-rpi

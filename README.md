@@ -18,6 +18,51 @@ Though, it is likely this would work well on a 4GB model as well.
 
 At this time, previous Raspberry Pi Models are not supported.
 
+## Architecture
+
+The architecture for this linux distribution:
+**Kernel**: Raspberry Pi Linux Kernel v6.18
+**Basic Binaries**: BusyBox Utilities v1.36
+**Init System**: systemd v263
+**C Library**: glibc v2.44
+**User Interface**: KDE Plasma Bigscreen
+
+## Planned Features
+
+These are the features/apps that I plan to have in the finished product.
+- Built on KDE Plasma Bigscreen (Wayland)
+- Moonfin
+    - Beautiful & Intuitive UI
+    - Supports many different codecs
+    - Supports hardware acceleration
+    - Highly configurable interface
+    - Interface has TV friendly design
+    - Has decent controller support
+    - Open-source
+- OpenTubeX
+    - Built on FreeTube, comes with all the benefits of FreeTube
+    - More TV friendly interface
+    - Kind-of OK controller support (will probably find workaround to make it better)
+    - More reliable SABR player
+    - Multiple platform support
+    - Open-source
+
+## Working List of Dependencies
+
+This is a temporary list so I can track what dependencies will be needed to create a complete system.
+These are specific to the functionality I want to include in the base system, and only extends to listing
+top level dependencies for major components of the system.
+- systemd
+- busybox
+- NetworkManager
+- PipeWire
+- SDDM
+- plasma-bigscreen
+    - All associated kde and base components.
+- Moonfin
+    - FFmpeg (w/ RPi specific patch)
+    - mpv (libmpv specifically)
+- OpenTubeX
 
 ## License
 

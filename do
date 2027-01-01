@@ -45,6 +45,8 @@ fi
 
 # Source script functions.
 source_script 'host_setup.sh'
+source_script 'components/linux_kernel.sh'
+source_script 'components/busybox.sh'
 source_script 'staging.sh'
 source_script 'image.sh'
 

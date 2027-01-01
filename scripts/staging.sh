@@ -2,25 +2,6 @@
 
 # Functions to setup the root filesystem partition staging tree.
 
-# Setup Linux kernel image, modules, and device tree blobs.
-function setup_kernel() {
-    echo "Setting up kernel"
-    cd "${d_kernel}"
-    make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- bcm2712_defconfig || throw "There was a problem defining the kernel configuration!"
-    make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image modules dtbs || throw "There was a problem compiling the kernel!"
-    mkdir -p "${d_rootfs}"
-    make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="${d_rootfs}" modules_install  || throw "There was a installing the kernel modules!"
-}
-
-# Setup basic binaries from Busybox.
-function setup_busybox() {
-    echo "Setting up busybox"
-    cd "${d_tools}/busybox"
-    make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig || throw "There was a problem defining the busybox configuration!"
-    make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- || throw "There was a problem compiling busybox!"
-    make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CONFIG_PREFIX="${d_rootfs}" install  || throw "There was a problem installing the busybox files!"
-}
-
 # Setup rootfs basic directory structure.
 function setup_rootfs_dir_structure() {
     echo "Setting up root directory file structure"
@@ -58,12 +39,12 @@ function prepare_bootfs() {
         || [ ! -d "${d_kernel}/arch/arm64/boot/dts/overlays" ]; then
         throw "Linux kernel files not found!"
     fi
-    [ ! -f "${d_config}/config.txt.in" ] && throw "${d_config}/config.txt.in file not found!"
-    [ ! -f "${d_config}/cmdline.txt.in" ] && throw "${d_config}/cmdline.txt.in file not found!"
+    [ ! -f "${d_config}/bootfs/config.txt.in" ] && throw "${d_config}/bootfs/config.txt.in file not found!"
+    [ ! -f "${d_config}/bootfs/cmdline.txt.in" ] && throw "${d_config}/bootfs/cmdline.txt.in file not found!"
 
     cp "${d_kernel}/arch/arm64/boot/Image" "${d_bootfs}/kernel_2712.img"
     cp "${d_kernel}/arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dtb" "${d_bootfs}/"
-    cp "${d_kernel}/arch/arm64/boot/dts/overlays/*.dtbo" "${d_bootfs}/overlays/"
-    cp "${d_config}/config.txt.in" "${d_bootfs}/config.txt"
-    cp "${d_config}/cmdline.txt.in" "${d_bootfs}/cmdline.txt"
+    cp "${d_kernel}/arch/arm64/boot/dts/overlays"/*.dtbo "${d_bootfs}/overlays/"
+    cp "${d_config}/bootfs/config.txt.in" "${d_bootfs}/config.txt"
+    cp "${d_config}/bootfs/cmdline.txt.in" "${d_bootfs}/cmdline.txt"
 }
