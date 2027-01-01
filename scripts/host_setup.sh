@@ -66,6 +66,7 @@ function setup_host() {
 }
 
 function append_env_vars() {
+    echo "Setting up environment variables"
     local path="$1"
     if [[ ! -v ARCH ]]; then
         printf '%s\n' 'export ARCH=arm64' >> "$path"
@@ -86,5 +87,6 @@ function setup_env() {
     fi
 
     cd "${d_source}"
+    echo "Fetching submodules"
     git submodule update --init --remote --recursive --depth=1
 }

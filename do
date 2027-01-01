@@ -1,9 +1,15 @@
 #!/bin/bash
 
+# Helper function.
+function throw() {
+    echo -e "ERROR: $1"
+    exit 1
+}
+export -f throw
+
 # Argument handling.
 if [ "$#" -le 0 ]; then
-    echo -e "A command is required!"
-    exit 1
+    throw "A command is required!"
 fi
 command="$1"
 shift
@@ -12,17 +18,13 @@ shift
 cwd="$(pwd)"
 d_source="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 d_scripts="${d_source}/scripts"
+d_build="${d_source}/build"
+d_image="${d_build}/image"
+d_rootfs="${d_build}/rootfs"
+d_bootfs="${d_build}/bootfs"
 d_config="${d_source}/config"
-d_rootfs="${d_source}/rootfs"
-d_boot="${d_source}/boot"
 d_tools="${d_source}/tools"
 d_kernel="${d_source}/rpi-linux-kernel"
-
-# System root safety.
-if [ "${d_source}" == '' ]; then
-    echo -e "Source directory cannot be the system root '/'"
-    exit 1
-fi
 
 # Helper function.
 function source_script() {
@@ -32,31 +34,36 @@ function source_script() {
     if [ -f "${script_path}" ]; then
         . "${script_path}"
     else
-        echo -e "Script $name could not be found in $d_scripts."
-        exit 1
+        throw "Script $name could not be found in $d_scripts."
     fi
 }
+
+# System root safety.
+if [ "${d_source}" == '' ]; then
+    throw "Source directory cannot be the system root '/'"
+fi
 
 # Source script functions.
 source_script 'host_setup.sh'
 source_script 'staging.sh'
+source_script 'image.sh'
 
 # Command handler functions.
 function configure_host() {
+    echo "Configuring host..."
     setup_host
     setup_env
 }
 
 function clean_build() {
-    if [ -d "${d_rootfs}" ]; then
-        rm -rf "${d_rootfs}"
-    fi
-    if [ -d "${d_boot}" ]; then
-        rm -rf "${d_boot}"
+    echo "Cleaning build..."
+    if [ -d "${d_build}" ]; then
+        rm -rf "${d_build}"
     fi
 }
 
 function stage_image() {
+    echo "Staging image..."
     setup_kernel
     setup_busybox
     setup_rootfs_dir_structure
@@ -64,14 +71,26 @@ function stage_image() {
     prepare_bootfs
 }
 
+function build_image() {
+    if [ ! -d "${d_bootfs}" ] || [ ! -d "${d_rootfs}" ]; then
+        throw "Stage an image before attempting to build one!"
+    fi
+    echo "Building image..."
+    create_raw_image
+    part_raw_image
+    fmt_and_populate_image_partitions
+}
+
 function show_usage() {
     printf '%s\n' \
-        'Usage: ./do [COMMAND]' \
+        'Usage: ./do COMMAND' \
         '' \
         'COMMANDS:' \
         '   setup_host       Install build dependencies and setup host environment for development.' \
         '   clean            Remove the current staged trees and build directory to start fresh.' \
         '   stage            Build and create the staged trees for rootfs and bootfs.' \
+        '   build            Build an image from the staged environmnent.' \
+        '   write [DEVICE]   Write the created image to a storage device.' \
         '   help,-h,--help   Show usage information.'
 }
 
@@ -88,11 +107,10 @@ function main() {
         setup_host) configure_host ;;
         clean) clean_build ;;
         stage) stage_image ;;
+        build) build_image ;;
+        write) write_img_to_sd_card "${@}" ;;
         help|-h|--help) show_usage ;;
-        *) 
-            echo -e "$command is not a valid command!"
-            exit 1
-            ;;
+        *) throw "$command is not a valid command!" ;;
     esac
 }
 
