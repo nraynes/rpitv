@@ -94,6 +94,7 @@ function show_usage() {
         '   build            Build an image from the staged environmnent.' \
         '   write [DEVICE]   Write the created image to a storage device.' \
         '   help,-h,--help   Show usage information.'
+    exit 0
 }
 
 # Trap to handle exit cleanly.
@@ -114,6 +115,7 @@ function main() {
         help|-h|--help) show_usage ;;
         *) throw "$command is not a valid command!" ;;
     esac
+    echo "Done!"
 }
 
-main || exit $?
+main "${@}" || exit $?
