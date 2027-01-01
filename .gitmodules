@@ -18,3 +18,7 @@
 	path = tools/FFmpeg
 	url = git@github.com:nraynes/FFmpeg.git
 	branch = release/7.1-rpi
+[submodule "tools/glibc"]
+	path = tools/glibc
+	url = https://sourceware.org/git/glibc.git
+	branch = release/2.44/master
