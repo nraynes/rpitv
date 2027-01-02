@@ -25,17 +25,56 @@ d_bootfs="${d_build}/bootfs"
 d_config="${d_source}/config"
 d_tools="${d_source}/tools"
 d_kernel="${d_source}/rpi-linux-kernel"
+raw_img="${d_image}/base.img"
+bfsmnt="/mnt/rpi/staged/bootfs"
+rfsmnt="/mnt/rpi/staged/rootfs"
+LOOP_DEV=''
 
-# Helper function.
-function source_script() {
-    local name="$1"
-    local script_path="${d_scripts}/${name}"
-    
-    if [ -f "${script_path}" ]; then
-        . "${script_path}"
-    else
-        throw "Script $name could not be found in $d_scripts."
-    fi
+# Helper functions.
+function import() {
+    for name in "${@}"; do
+        if [ -f "${d_scripts}/${name}" ]; then
+            . "${d_scripts}/${name}"
+        else
+            throw "Script $name could not be found in $d_scripts."
+        fi
+    done
+}
+
+function copy_file() {
+    local src="$1"
+    local dst="$2" # Must be directory.
+    local new_name="$3"
+    [ "${src}" == '' ] && throw "No source file provided for copy!"
+    [ "${dst}" == '' ] && throw "No destination provided for copy!"
+    [ "${dst}" == '/' ] && throw "Destination for copy cannot be host system root!"
+    [ ! -f "${src}" ] && throw "${src} file not found!"
+    [ ! -d "${dst}" ] && mkdir -p "${dst}"
+    [ "${new_name}" != '' ] && dst="${dst%/}/${new_name}"
+    cp "${src}" "${dst}"
+}
+
+function copy_dir() {
+    local src="$1" # Must be directory.
+    local dst="$2" # Must be directory.
+    [ "${src}" == '' ] && throw "No source file provided for copy!"
+    [ "${dst}" == '' ] && throw "No destination provided for copy!"
+    [ "${dst}" == '/' ] && throw "Destination for copy cannot be host system root!"
+    [ ! -d "${src}" ] && throw "${src} directory not found!"
+    [ ! -d "${dst}" ] && mkdir -p "${dst}"
+    cp -r "${src}" "${dst}"
+}
+
+function copy_glob() {
+    local src="$1" # Must be directory.
+    local glob=$2
+    local dst="$3" # Must be directory.
+    [ "${src}" == '' ] && throw "No source file provided for copy!"
+    [ "${dst}" == '' ] && throw "No destination provided for copy!"
+    [ "${dst}" == '/' ] && throw "Destination for copy cannot be host system root!"
+    [ ! -d "${src}" ] && throw "${src} directory not found!"
+    [ ! -d "${dst}" ] && mkdir -p "${dst}"
+    cp "${src}"${glob} "${dst}"
 }
 
 # System root safety.
@@ -44,58 +83,19 @@ if [ "${d_source}" == '' ]; then
 fi
 
 # Source script functions.
-source_script 'host_setup.sh'
-source_script 'components/linux_kernel.sh'
-source_script 'components/busybox.sh'
-source_script 'staging.sh'
-source_script 'image.sh'
-
-# Command handler functions.
-function configure_host() {
-    echo "Configuring host..."
-    setup_host
-    setup_env
-}
-
-function clean_build() {
-    echo "Cleaning build..."
-    if [ -d "${d_build}" ]; then
-        rm -rf "${d_build}"
-    fi
-}
-
-function stage_image() {
-    echo "Staging image..."
-    setup_kernel
-    setup_busybox
-    setup_rootfs_dir_structure
-    setup_users_and_groups
-    prepare_bootfs
-}
-
-function build_image() {
-    if [ ! -d "${d_bootfs}" ] || [ ! -d "${d_rootfs}" ]; then
-        throw "Stage an image before attempting to build one!"
-    fi
-    echo "Building image..."
-    create_raw_image
-    part_raw_image
-    fmt_and_populate_image_partitions
-}
-
-function show_usage() {
-    printf '%s\n' \
-        'Usage: ./do COMMAND' \
-        '' \
-        'COMMANDS:' \
-        '   setup_host       Install build dependencies and setup host environment for development.' \
-        '   clean            Remove the current staged trees and build directory to start fresh.' \
-        '   stage            Build and create the staged trees for rootfs and bootfs.' \
-        '   build            Build an image from the staged environmnent.' \
-        '   write [DEVICE]   Write the created image to a storage device.' \
-        '   help,-h,--help   Show usage information.'
-    exit 0
-}
+import 'host_setup.sh' \
+    'components/linux_kernel.sh' \
+    'components/busybox.sh' \
+    'components/iana-etc.sh' \
+    'build_components.sh' \
+    'staging.sh' \
+    'image.sh' \
+    'commands/setup_host.sh' \
+    'commands/clean.sh' \
+    'commands/stage.sh' \
+    'commands/build.sh' \
+    'commands/write.sh' \
+    'commands/help.sh'
 
 # Trap to handle exit cleanly.
 function handle_exit() {
@@ -107,12 +107,12 @@ trap handle_exit EXIT
 # Main command handling logic.
 function main() {
     case "$command" in
-        setup_host) configure_host ;;
-        clean) clean_build ;;
-        stage) stage_image ;;
-        build) build_image ;;
-        write) write_img_to_sd_card "${@}" ;;
-        help|-h|--help) show_usage ;;
+        setup_host) setup_host ;;
+        clean) clean ;;
+        stage) stage ;;
+        build) build ;;
+        write) write "${@}" ;;
+        help|-h|--help) help ;;
         *) throw "$command is not a valid command!" ;;
     esac
     echo "Done!"
