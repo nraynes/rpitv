@@ -65,27 +65,7 @@ function setup_host() {
     esac
 }
 
-function append_env_vars() {
-    echo "Setting up environment variables"
-    local path="$1"
-    if [[ ! -v ARCH ]]; then
-        printf '%s\n' 'export ARCH=arm64' >> "$path"
-    fi
-    if [[ ! -v CROSS_COMPILE ]]; then
-        printf '%s\n' 'export CROSS_COMPILE=aarch64-linux-gnu-' >> "$path"
-    fi
-    if [[ ! -v INSTALL_MOD_PATH ]]; then
-        printf '%s\n' "export INSTALL_MOD_PATH=${srcdir}/rootfs" >> "$path"
-    fi
-}
-
 function setup_env() {
-    if [ -f ~/.bashrc ]; then
-        append_env_vars ~/.bashrc
-    elif [ -f ~/.bash_profile ]; then
-        append_env_vars ~/.bash_profile
-    fi
-
     cd "${d_source}"
     echo "Fetching submodules"
     git submodule update --init --remote --recursive --depth=1

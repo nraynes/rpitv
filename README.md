@@ -64,6 +64,17 @@ top level dependencies for major components of the system.
     - mpv (libmpv specifically)
 - OpenTubeX
 
+## Building
+
+A script called 'do' is in the root of the project.
+This script is designed to perform all the steps automatically for building the system,
+creating an image from it, and writing it to an sd card or usb storage device.
+
+I highly recommend setting up a virtual machine to build this on, since messing something up
+when building and installing system libraries can render a host system unusable, it'd be better
+to screw up the virtual machine and be able to just create a new one in the event of a catastrophic
+failure, rather than ruining your actual host machine.
+
 ## License
 
 Licensed under GPL-2.0.

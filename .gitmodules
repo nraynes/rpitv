@@ -2,23 +2,23 @@
 	path = rpi-linux-kernel
 	url = git@github.com:nraynes/rpi-linux-kernel.git
 	branch = rpi-6.18.y
-[submodule "tools/busybox"]
-	path = tools/busybox
+[submodule "busybox"]
+	path = components/busybox
 	url = git@github.com:nraynes/busybox.git
 	branch = 1_36_stable
-[submodule "tools/rpi-firmware"]
-	path = tools/rpi-firmware
+[submodule "rpi-firmware"]
+	path = components/rpi-firmware
 	url = git@github.com:nraynes/rpi-firmware.git
 	branch = stable
-[submodule "tools/systemd"]
-	path = tools/systemd
+[submodule "systemd"]
+	path = components/systemd
 	url = git@github.com:nraynes/systemd.git
 	branch = v263-stable
-[submodule "tools/FFmpeg"]
-	path = tools/FFmpeg
+[submodule "FFmpeg"]
+	path = components/FFmpeg
 	url = git@github.com:nraynes/FFmpeg.git
 	branch = release/7.1-rpi
-[submodule "tools/glibc"]
-	path = tools/glibc
+[submodule "glibc"]
+	path = components/glibc
 	url = https://sourceware.org/git/glibc.git
 	branch = release/2.44/master
